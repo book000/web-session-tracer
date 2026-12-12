@@ -37,11 +37,14 @@ pnpm install
   --no-first-run
 ```
 
-### 2. Start the tracer
+### 2. Build and start the tracer
 
 ```bash
+pnpm build
 pnpm start
 ```
+
+`pnpm build` compiles TypeScript to `dist/`, and `pnpm start` runs the compiled `dist/main.js` with `node`. Run `pnpm build` again after changing the sources.
 
 The tracer connects to Chrome and starts a session. As you operate the browser, records accumulate in the `sessions/` directory. Stop it with `Ctrl+C` or by sending `SIGTERM`.
 
@@ -65,6 +68,8 @@ docker build -t web-session-tracer .
 # Start with docker compose (uses compose.yaml)
 docker compose up
 ```
+
+The image compiles TypeScript in a build stage and runs `node dist/main.js` as the container's main process, so `SIGTERM` reaches the tracer and pending writes are drained on `docker stop`. The final image contains production dependencies only (no `tsx`, `typescript` or pnpm).
 
 `compose.yaml` sets the following by default (see the file for the complete list):
 
@@ -111,7 +116,7 @@ Boolean variables are enabled only by the exact string `true`.
 Example:
 
 ```bash
-CHROME_URL=http://localhost:9222 SESSION_DIR=/data/sessions pnpm start
+CHROME_URL=http://localhost:9222 SESSION_DIR=/data/sessions pnpm start  # after pnpm build
 ```
 
 ## Development
@@ -123,7 +128,11 @@ pnpm lint
 # Auto-fix
 pnpm fix
 
-# Watch mode (restarts on file changes)
+# Compile TypeScript to dist/ (needed before pnpm start)
+pnpm build
+
+# Watch mode: runs the TypeScript sources directly with tsx and restarts on
+# file changes (development only; no build needed)
 pnpm dev
 ```
 

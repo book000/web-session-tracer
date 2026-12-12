@@ -1,9 +1,9 @@
 import path from 'node:path'
 import { TargetType, type Browser, type Target } from 'puppeteer-core'
-import type { TracerConfig } from '../config'
-import { SessionStorage } from '../storage'
-import type { SessionMetadata } from '../types'
-import { PageTracer } from './page-tracer'
+import type { TracerConfig } from '#/config'
+import { SessionStorage } from '#/storage'
+import type { SessionMetadata } from '#/types'
+import { PageTracer } from '#/tracer/page-tracer'
 
 function pad(n: number): string {
   return String(n).padStart(2, '0')

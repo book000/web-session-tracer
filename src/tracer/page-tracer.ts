@@ -1,7 +1,7 @@
 import type { CDPSession, Frame, Page } from 'puppeteer-core'
-import type { TracerConfig } from '../config'
-import { getInjectedScript } from '../injected-script'
-import type { SessionStorage } from '../storage'
+import type { TracerConfig } from '#/config'
+import { getInjectedScript } from '#/injected-script'
+import type { SessionStorage } from '#/storage'
 import type {
   DomChange,
   InjectedEvent,
@@ -10,12 +10,12 @@ import type {
   OpMutationRecord,
   RawDomChange,
   UserActionEvent,
-} from '../types'
-import { USER_ACTIONS } from '../types'
-import { computeChangeLevel } from './mutation-level'
-import { NetworkTracker } from './network-tracker'
-import { DRAIN_TIMEOUT_MS, PendingTasks } from './pending-tasks'
-import { maskPasswordInputs } from './snapshot-mask'
+} from '#/types'
+import { USER_ACTIONS } from '#/types'
+import { computeChangeLevel } from '#/tracer/mutation-level'
+import { NetworkTracker } from '#/tracer/network-tracker'
+import { DRAIN_TIMEOUT_MS, PendingTasks } from '#/tracer/pending-tasks'
+import { maskPasswordInputs } from '#/tracer/snapshot-mask'
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
