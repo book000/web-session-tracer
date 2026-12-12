@@ -1,11 +1,11 @@
 import type { CDPSession } from 'puppeteer-core'
-import type { SessionStorage } from '../storage'
+import type { SessionStorage } from '#/storage.js'
 import type {
   NetworkFinishedEvent,
   NetworkRequestEvent,
   NetworkResponseEvent,
-} from '../types'
-import { PendingTasks } from './pending-tasks'
+} from '#/types.js'
+import { PendingTasks } from '#/tracer/pending-tasks.js'
 
 /** Largest Unix time (in seconds) that a Date can represent */
 const MAX_EPOCH_SECONDS = 8.64e12

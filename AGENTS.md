@@ -17,13 +17,14 @@ Guidance for AI coding agents and contributors. `CLAUDE.md` imports this file, a
 
 ```bash
 pnpm install   # install dependencies (other package managers are rejected by preinstall)
-pnpm start     # run the tracer (tsx ./src/main.ts)
-pnpm dev       # watch mode (tsx watch)
+pnpm build     # compile TypeScript to dist/ (tsc)
+pnpm start     # run the compiled tracer (node dist/main.js); run pnpm build first
+pnpm dev       # watch mode with tsx (runs the TypeScript directly; development only)
 pnpm lint      # prettier --check src + eslint + tsc; this is what CI runs
 pnpm fix       # prettier --write src, then eslint --fix
 ```
 
-There is no build step: `tsx` runs the TypeScript directly, and the Docker image also runs `pnpm start`. Node.js is pinned in `.node-version` (CI reads it) and pnpm in `package.json`.
+`tsc` compiles `src/` to `dist/` (`pnpm build`); `pnpm start` and the Docker image run the compiled `dist/main.js` with `node`, and `pnpm dev` runs the TypeScript directly with `tsx` for development only. Node.js is pinned in `.node-version` (CI reads it) and pnpm in `package.json`.
 
 ## Structure
 
@@ -50,7 +51,7 @@ Key facts to preserve when editing:
 
 ## Conventions
 
-- TypeScript `strict` with `noUnusedLocals`, `noUnusedParameters` and `noImplicitReturns`. Imports inside the project are relative; the `@/*` alias in `tsconfig.json` is currently unused.
+- TypeScript `strict` with `noUnusedLocals`, `noUnusedParameters` and `noImplicitReturns`. Project imports use the `#/` form with a `.js` extension, e.g. `import { getConfig } from '#/config.js'`: `package.json` `imports` maps `#/*` to `./dist/*` (used by node at runtime) and `tsconfig.json` `paths` maps `#/*` to `./src/*` (used by tsc, tsx and ESLint). No runtime path resolver such as tsconfig-paths is used, relative project imports are not used, and the old `@/*` alias is gone.
 - Formatting is owned by Prettier (`.prettierrc.yml`: no semicolons, single quotes, `es5` trailing commas, 80 columns); run `pnpm fix` instead of hand-formatting. ESLint uses `@book000/eslint-config`; silence a rule only with a scoped `// eslint-disable-next-line <rule>` plus a reason, as `unicorn/no-process-exit` in `main.ts` does.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/); branches follow [Conventional Branch](https://conventional-branch.github.io) short form (`feat/...`, `fix/...`).
 - Do not commit to Renovate PRs.
@@ -63,10 +64,10 @@ Key facts to preserve when editing:
 
 ## Verification
 
-No automated tests exist. To verify a change, start Chrome with `--remote-debugging-port=9222`, run `pnpm start`, operate the browser, and inspect `sessions/session-*/ops/`. Always run `pnpm lint` before committing; it is the only automated gate.
+No automated tests exist. To verify a change, start Chrome with `--remote-debugging-port=9222`, run `pnpm build` and then `pnpm start`, operate the browser, and inspect `sessions/session-*/ops/`. Always run `pnpm lint` before committing; it is the only automated gate.
 
 ## Documentation update rules
 
 - Env var changes in `src/config.ts`: update the table in `README.md` and the `ENV` lines in `Dockerfile`.
 - Changes to the on-disk session format (`src/storage.ts`, `src/types.ts`): update `sessions/README.md`, whose schema is consumed by downstream and AI readers.
-- Command or architecture changes: update this file and `README.md`.
+- Command or architecture changes: update this file, `README.md` and the `Dockerfile`.

@@ -6,7 +6,7 @@ import type {
   OpMutationRecord,
   SessionMetadata,
   UserActionEvent,
-} from './types'
+} from '#/types.js'
 
 /**
  * Writes session data to the file system.

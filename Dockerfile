@@ -1,9 +1,34 @@
-FROM ghcr.io/pnpm/pnpm:12.24.0-alpine AS pnpm
+FROM node:26-alpine AS pnpm
+
+# Install the pnpm version pinned in package.json#packageManager, so the image
+# and the repository cannot drift apart. pnpm exists only in the build stages;
+# the runner image does not contain it.
+COPY package.json /tmp/package.json
+RUN npm install -g "pnpm@$(node -p "require('/tmp/package.json').packageManager.slice(5).split('+')[0]")" && \
+  rm /tmp/package.json
+
+ENV npm_config_store_dir=/pnpm/store
+
+WORKDIR /app
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+# Production dependencies only. Keep the pnpm store as a Docker cache to skip
+# package downloads. The resulting node_modules is copied into the runner.
+FROM pnpm AS prod-deps
+RUN --mount=type=cache,id=pnpm-hoisted,target=/pnpm/store \
+  pnpm install --frozen-lockfile --prod
+
+# Compile TypeScript to dist/. The sources and devDependencies stay in this
+# stage.
+FROM pnpm AS builder
+RUN --mount=type=cache,id=pnpm-hoisted,target=/pnpm/store \
+  pnpm install --frozen-lockfile
+COPY tsconfig.json ./
+COPY src src
+RUN pnpm run build
 
 FROM node:26-alpine AS runner
-
-ENV PNPM_HOME="/pnpm"
-ENV PATH="$PNPM_HOME/bin:$PATH"
 
 # hadolint ignore=DL3018
 RUN apk update && \
@@ -13,22 +38,13 @@ RUN apk update && \
   echo "Asia/Tokyo" > /etc/timezone && \
   apk del tzdata
 
-COPY --from=pnpm /opt/pnpm /opt/pnpm
-RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
-
 WORKDIR /app
 
-# pnpm hard-links node_modules into the store, and the links break once the
-# build cache mount is gone, so copy files instead (node-linker=hoisted).
-RUN echo "node-linker=hoisted" >> .npmrc
-
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json ./
-COPY src src
-
-# Keep the pnpm store as a Docker cache to skip package downloads.
-# tsx is in dependencies, so --prod still installs every module needed to run.
-RUN --mount=type=cache,id=pnpm-hoisted,target=/pnpm/store \
-  pnpm install --frozen-lockfile --prod
+# package.json is needed at runtime: Node resolves the "#/*" imports of the
+# compiled code (-> ./dist/*) through its "imports" field.
+COPY package.json ./
+COPY --from=prod-deps /app/node_modules node_modules
+COPY --from=builder /app/dist dist
 
 # Where session data is stored. Mount a host directory to persist it.
 # docker run -v /host/sessions:/sessions ...
@@ -51,4 +67,6 @@ ENV FULL_SNAPSHOT_ENABLED=false
 
 ENV NODE_ENV=production
 
-ENTRYPOINT [ "pnpm", "start" ]
+# Run node directly (not through pnpm) so that SIGTERM reaches the tracer and
+# pending event writes are drained on shutdown.
+ENTRYPOINT [ "node", "dist/main.js" ]
