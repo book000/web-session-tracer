@@ -51,7 +51,7 @@ Key facts to preserve when editing:
 
 ## Conventions
 
-- TypeScript `strict` with `noUnusedLocals`, `noUnusedParameters` and `noImplicitReturns`. Project imports use the `#/` form with a `.js` extension, e.g. `import { getConfig } from '#/config.js'`: `package.json` `imports` maps `#/*` to `./dist/*` (used by node at runtime) and `tsconfig.json` `paths` maps `#/*` to `./src/*` (used by tsc, tsx and ESLint). No runtime path resolver such as tsconfig-paths is used, relative project imports are not used, and the old `@/*` alias is gone.
+- TypeScript `strict` with `noUnusedLocals`, `noUnusedParameters` and `noImplicitReturns`. Project imports use the `#/` form without a file extension, e.g. `import { getConfig } from '#/config'`: `package.json` `imports` maps `#/*` to `./dist/*.js` (used by node at runtime; the CommonJS output resolves the extensionless specifier through the `.js` suffix in the mapping) and `tsconfig.json` `paths` maps `#/*` to `./src/*` (used by tsc, tsx and ESLint). No runtime path resolver such as tsconfig-paths is used, relative project imports are not used, and the old `@/*` alias is gone. Do not add `.js` extensions to TypeScript import statements.
 - Formatting is owned by Prettier (`.prettierrc.yml`: no semicolons, single quotes, `es5` trailing commas, 80 columns); run `pnpm fix` instead of hand-formatting. ESLint uses `@book000/eslint-config`; silence a rule only with a scoped `// eslint-disable-next-line <rule>` plus a reason, as `unicorn/no-process-exit` in `main.ts` does.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/); branches follow [Conventional Branch](https://conventional-branch.github.io) short form (`feat/...`, `fix/...`).
 - Do not commit to Renovate PRs.

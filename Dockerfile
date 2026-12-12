@@ -41,7 +41,7 @@ RUN apk update && \
 WORKDIR /app
 
 # package.json is needed at runtime: Node resolves the "#/*" imports of the
-# compiled code (-> ./dist/*) through its "imports" field.
+# compiled code (-> ./dist/*.js) through its "imports" field.
 COPY package.json ./
 COPY --from=prod-deps /app/node_modules node_modules
 COPY --from=builder /app/dist dist

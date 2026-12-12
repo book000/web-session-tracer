@@ -1,4 +1,4 @@
-import type { MutationLevel, RawDomChange } from '#/types.js'
+import type { MutationLevel, RawDomChange } from '#/types'
 
 /**
  * Attribute names that map directly to what the user sees.

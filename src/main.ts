@@ -1,6 +1,6 @@
 import puppeteer from 'puppeteer-core'
-import { getConfig } from '#/config.js'
-import { SessionManager } from '#/tracer/session-manager.js'
+import { getConfig } from '#/config'
+import { SessionManager } from '#/tracer/session-manager'
 
 async function main(): Promise<void> {
   const config = getConfig()

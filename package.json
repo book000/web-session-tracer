@@ -20,7 +20,7 @@
   },
   "homepage": "https://github.com/book000/web-session-tracer",
   "imports": {
-    "#/*": "./dist/*"
+    "#/*": "./dist/*.js"
   },
   "license": "MIT",
   "main": "dist/main.js",
