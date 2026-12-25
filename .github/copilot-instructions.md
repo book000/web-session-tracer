@@ -13,11 +13,11 @@ Deliverables (commit messages, PR text, review comments, code comments, document
 - **Fail-soft in the browser context.** Injected code must not throw in a way that breaks the traced page. Event sending is wrapped in `try/catch` and guards `typeof window.__wstEvent === 'function'`; flag removal of these guards.
 - **Async cleanup and shutdown.** `SessionManager` / `PageTracer` manage per-tab lifecycles and a graceful shutdown on SIGINT/SIGTERM. Flag missing `await` or error handling on `stop()` paths, and listeners added without matching removal.
 - **Centralized event IDs.** IDs are shared across tabs and must come from `SessionStorage.nextEventId()`.
+- **Tests.** Flag behavior changes without a matching test in `test/`, and any lowering of the coverage floor in `vitest.config.mts`. `pnpm test` enforces that floor.
 - **Documentation stays in sync.** Env var changes need updates to `README.md` and `Dockerfile`; session format changes need updates to `sessions/README.md`.
 
 ## Do not flag
 
-- Style and formatting that Prettier and ESLint already own; assume `pnpm lint` gates the PR.
+- Style and formatting that Prettier and ESLint already own; assume CI (`pnpm lint`, `pnpm test`, build) gates the PR.
 - `src/injected-script.ts` is a string of browser-side JavaScript: `var` and function declarations there are intentional.
 - Scoped `// eslint-disable-next-line <rule>` comments with a reason.
-- The absence of tests; there is no test suite.

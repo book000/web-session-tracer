@@ -9,7 +9,7 @@ A tool that uses Puppeteer to automatically record user operations in a Chrome b
 - **Network traffic**: saves request, response, and finished events per operation
 - **DOM snapshots**: saves the full DOM when the main frame navigates (optionally after every operation)
 - **Screenshots**: optional PNGs before and after operations
-- **Security**: masks the value and key presses of password fields as `***`, including their `value` attribute changes in DOM mutations and their values in DOM snapshots
+- **Security**: masks the value and key presses of password fields as `***`, including their `value` attribute changes in DOM mutations and their values in DOM snapshots (known defect: for a password field inside a shadow root, typed keys are not masked, and if the shadow host exposes a `value` property, the plain password is recorded as the input value)
 - **SPA support**: detects `pushState`-based navigation such as Vue Router and Next.js
 
 > Recorded sessions can contain sensitive page content, request and response bodies, and typed values (only password fields are masked). Keep them private and do not commit them.
@@ -125,6 +125,9 @@ CHROME_URL=http://localhost:9222 SESSION_DIR=/data/sessions pnpm start  # after 
 # Type check + lint + format check
 pnpm lint
 
+# Compile, then run the tests with coverage
+pnpm test
+
 # Auto-fix
 pnpm fix
 
@@ -136,7 +139,7 @@ pnpm build
 pnpm dev
 ```
 
-There is no test suite; `pnpm lint` is the only automated check.
+Tests live in `test/` and need no real browser or external network; the coverage floor is set in `vitest.config.mts`. CI runs lint, test and build on pull requests. Running the tracer against a live Chrome remains a useful complementary check.
 
 ## Architecture
 
