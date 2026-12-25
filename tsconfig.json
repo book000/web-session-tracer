@@ -22,6 +22,7 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "experimentalDecorators": true,
+    "types": ["node"],
     "baseUrl": ".",
     "newLine": "LF",
     "paths": {
