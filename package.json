@@ -10,7 +10,7 @@
     "puppeteer-core": "26.3.0"
   },
   "devDependencies": {
-    "@book000/eslint-config": "1.17.18",
+    "@book000/eslint-config": "1.18.23",
     "@types/jsdom": "30.0.0",
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
